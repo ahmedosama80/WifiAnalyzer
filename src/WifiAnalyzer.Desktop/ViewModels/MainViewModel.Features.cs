@@ -41,6 +41,7 @@ namespace WifiAnalyzer.Desktop.ViewModels
         private bool _heatBusy;
 
         private AdapterDetails? _details;
+        private bool _adapterLacks5GHz;
         private string _infoAp = "-", _infoFrequency = "-", _infoCard = "-", _infoDriver = "-", _infoConnection = "-";
         private string _info5Ghz = "-";
         private Brush _info5GhzBrush = NoneBrush;
@@ -182,6 +183,16 @@ namespace WifiAnalyzer.Desktop.ViewModels
                 : profile.Length == 0 ? name : $"{name}  (profile: {profile})";
 
             bool seen5 = networks.Any(n => n.Band == WifiBand.Band5GHz);
+
+            // An adapter that cannot do 5 GHz (and sees no 5 GHz network) gets no 5 GHz graph.
+            bool lacks5 = d?.Supports5GHz == false && !seen5;
+            if (lacks5 != _adapterLacks5GHz)
+            {
+                _adapterLacks5GHz = lacks5;
+                Raise(nameof(Show5Chart));
+                Raise(nameof(ShowNoChartNote));
+            }
+
             if (d?.Supports5GHz == true)
             {
                 Info5Ghz = seen5 ? "Supported" : "Supported (no 5 GHz networks in range right now)";

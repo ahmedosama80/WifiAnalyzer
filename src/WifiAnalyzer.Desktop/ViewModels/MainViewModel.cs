@@ -125,7 +125,7 @@ namespace WifiAnalyzer.Desktop.ViewModels
 
         /// <summary>The band filter also decides which spectrum graphs are shown.</summary>
         public bool Show24Chart => SelectedBand.Band is null or WifiBand.Band24GHz;
-        public bool Show5Chart => SelectedBand.Band is null or WifiBand.Band5GHz;
+        public bool Show5Chart => !_adapterLacks5GHz && (SelectedBand.Band is null or WifiBand.Band5GHz);
         public bool ShowNoChartNote => !Show24Chart && !Show5Chart;
 
         public int MinimumRssi

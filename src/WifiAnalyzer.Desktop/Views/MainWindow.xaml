@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:WifiAnalyzer.Desktop.Controls"
         Title="Wi-Fi Analyzer" Width="1180" Height="760" MinWidth="820" MinHeight="520"
-        WindowStartupLocation="CenterScreen" UseLayoutRounding="True">
+        WindowStartupLocation="CenterScreen" WindowState="Maximized" UseLayoutRounding="True">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="Visible" />
     </Window.Resources>
@@ -124,7 +124,7 @@
                             <RowDefinition x:Name="RowSplit" Height="Auto" />
                             <RowDefinition x:Name="Row5" Height="*" MinHeight="130" />
                         </Grid.RowDefinitions>
-                        <TextBlock Grid.RowSpan="3" Text="6 GHz and unknown bands have no graph yet; see the Networks tab."
+                        <TextBlock Grid.RowSpan="3" Text="No graph for this selection: 6 GHz has none yet, and 5 GHz is hidden when the adapter does not support it. See the Networks tab."
                                    HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#555555"
                                    Visibility="{Binding ShowNoChartNote, Converter={StaticResource Visible}}" />
                         <controls:SpectrumChart x:Name="Chart24" Grid.Row="0" Band="Band24GHz"
