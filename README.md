@@ -2,6 +2,14 @@
 
 # Wi-Fi Analyzer
 
+<p align="center">
+<img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Windows">
+<img src="https://img.shields.io/badge/.NET-7-512BD4" alt=".NET 7">
+<img src="https://img.shields.io/badge/version-1.0.0-blue" alt="Version">
+<img src="https://img.shields.io/badge/dependencies-none-2EA44F" alt="No dependencies">
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-orange" alt="License"></a>
+</p>
+
 A small Wi-Fi channel analyzer for Windows 10 and 11, written in C# / WPF on .NET 7 using MVVM.
 
 > **Status:** `dotnet build` succeeds (0 errors) and all 25 `dotnet test` tests pass (checked with SDK 10.0.404
@@ -167,7 +175,8 @@ tests/WifiAnalyzer.Core.Tests xUnit tests
 3. Demo mode: both graphs draw; zoom, pan, sort, filter and export work.
 4. Live mode: compare channels, BSSIDs and security with `netsh wlan show networks mode=bssid`.
 
-## Contributing and CI
-
-GitHub Actions (`.github/workflows/build.yml`) builds and runs the tests on every push and pull request.
 Screenshots in `docs/screenshots` are taken in demo mode only, so no real network data is published.
+
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE). Free for noncommercial use.

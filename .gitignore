@@ -3,3 +3,5 @@ obj/
 publish/
 TestResults/
 *.user
+dist/
+shots/
