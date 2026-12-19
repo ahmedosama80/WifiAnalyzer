@@ -113,8 +113,20 @@ namespace WifiAnalyzer.Desktop.ViewModels
         public BandOption SelectedBand
         {
             get => _selectedBand;
-            set { if (value != null && Set(ref _selectedBand, value)) ApplyFilters(); }
+            set
+            {
+                if (value == null || !Set(ref _selectedBand, value)) return;
+                ApplyFilters();
+                Raise(nameof(Show24Chart));
+                Raise(nameof(Show5Chart));
+                Raise(nameof(ShowNoChartNote));
+            }
         }
+
+        /// <summary>The band filter also decides which spectrum graphs are shown.</summary>
+        public bool Show24Chart => SelectedBand.Band is null or WifiBand.Band24GHz;
+        public bool Show5Chart => SelectedBand.Band is null or WifiBand.Band5GHz;
+        public bool ShowNoChartNote => !Show24Chart && !Show5Chart;
 
         public int MinimumRssi
         {

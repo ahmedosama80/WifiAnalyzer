@@ -120,13 +120,16 @@
 
                     <Grid Grid.Column="0">
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="*" MinHeight="130" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" MinHeight="130" />
+                            <RowDefinition x:Name="Row24" Height="*" MinHeight="130" />
+                            <RowDefinition x:Name="RowSplit" Height="Auto" />
+                            <RowDefinition x:Name="Row5" Height="*" MinHeight="130" />
                         </Grid.RowDefinitions>
+                        <TextBlock Grid.RowSpan="3" Text="6 GHz and unknown bands have no graph yet; see the Networks tab."
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#555555"
+                                   Visibility="{Binding ShowNoChartNote, Converter={StaticResource Visible}}" />
                         <controls:SpectrumChart x:Name="Chart24" Grid.Row="0" Band="Band24GHz"
                                                 Rows="{Binding VisibleRows}" SelectedKey="{Binding SelectedKey}" />
-                        <GridSplitter Grid.Row="1" Height="5" HorizontalAlignment="Stretch" Background="#E1E5EB" />
+                        <GridSplitter x:Name="ChartSplitter" Grid.Row="1" Height="5" HorizontalAlignment="Stretch" Background="#E1E5EB" />
                         <controls:SpectrumChart x:Name="Chart5" Grid.Row="2" Band="Band5GHz"
                                                 Rows="{Binding VisibleRows}" SelectedKey="{Binding SelectedKey}" />
                     </Grid>
