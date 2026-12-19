@@ -13,6 +13,14 @@ A small Wi-Fi channel analyzer for Windows 10 and 11, written in C# / WPF on .NE
 > `net7.0` / `net7.0-windows` in the three `.csproj` files and the two paths in
 > `.vscode/launch.json` (see the [support policy](https://dotnet.microsoft.com/en-us/platform/support/policy)).
 
+![Spectrum tab](docs/screenshots/spectrum.png)
+
+*Screenshots use the built-in demo mode (`--demo`): all networks shown are simulated.*
+
+| Networks | History | Security |
+|---|---|---|
+| ![Networks](docs/screenshots/networks.png) | ![History](docs/screenshots/history.png) | ![Security](docs/screenshots/security.png) |
+
 ## Setup
 
 1. Windows 10 or 11 with a Wi-Fi adapter (not needed for demo mode).
@@ -51,10 +59,17 @@ Running as administrator is not requested by the app.
 
 ## Features
 
+**Info box (top of the window)**
+- Connected AP (SSID and BSSID), frequency/channel/width, Wi-Fi card, driver (provider, version, date),
+  Windows connection name and profile, and 5 GHz support.
+- If the adapter cannot do 5 GHz (and no 5 GHz network is visible) the box says so in red and the 5 GHz graph is hidden.
+- The window opens maximised; the app has its own icon (`src/WifiAnalyzer.Desktop/Assets`).
+
 **Spectrum tab**
 - Separate 2.4 GHz and 5 GHz graphs of overlapping channel shapes.
 - Width of a shape is the occupied bandwidth, its top is the RSSI, the dashed line is the centre frequency.
-- Axes: Frequency (MHz), Signal strength (dBm), channel numbers along the top.
+- Axes: signal strength (dBm) on Y; the X axis shows frequency (MHz) and, on a second row, the channel number.
+- The *Band* filter also shows or hides the 2.4 GHz and 5 GHz graphs.
 - Legend per network; click a shape, legend entry or table row to highlight it everywhere.
 - Wheel zooms frequency, `Ctrl`+wheel zooms signal, drag pans, double-click resets.
   After clicking a graph: `+`/`-` zoom, arrows pan, `Home` resets.
@@ -82,7 +97,7 @@ Running as administrator is not requested by the app.
 - The *Recommended channel* column suggests a better channel for each access point, keeping its width.
   It says `Keep` unless the move cuts estimated interference by at least 20 %. 2.4 GHz: channels 1/6/11 only.
 
-**History tab**: signal (dBm) over time for the visible networks, last 720 scans, click to highlight.
+**History tab**: smooth curves of signal (dBm) over time for the visible networks, last 720 scans, click to highlight.
 
 **Vendor column**: manufacturer from the BSSID prefix. The built-in list is small; add more lines
 `AABBCC,Vendor` to an `oui.csv` next to the exe. Locally administered MACs show *Private (randomised)*.
@@ -135,7 +150,7 @@ src/WifiAnalyzer.Core/        platform-independent logic
   CsvExporter                 CSV output
   VendorLookup, SecurityAuditor, Snapshots, ConnectionTracker, SignalHistory, Heatmap
   IWifiScanner, DemoWifiScanner
-src/WifiAnalyzer.Desktop/     WPF application
+src/WifiAnalyzer.Desktop/     WPF application (Assets: logo)
   Native/WlanNative           P/Invoke declarations (wlanapi.dll)
   Services/                   live scanner, dialogs, error log
   ViewModels/                 MVVM base classes, main and row view models
@@ -151,3 +166,8 @@ tests/WifiAnalyzer.Core.Tests xUnit tests
 2. `dotnet test` passes.
 3. Demo mode: both graphs draw; zoom, pan, sort, filter and export work.
 4. Live mode: compare channels, BSSIDs and security with `netsh wlan show networks mode=bssid`.
+
+## Contributing and CI
+
+GitHub Actions (`.github/workflows/build.yml`) builds and runs the tests on every push and pull request.
+Screenshots in `docs/screenshots` are taken in demo mode only, so no real network data is published.

@@ -176,7 +176,7 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="SSID" Binding="{Binding Ssid, Mode=OneWay}" Width="160" />
                         <DataGridTextColumn Header="BSSID" Binding="{Binding Bssid, Mode=OneWay}" Width="125" />
-                        <DataGridTextColumn Header="Vendor" Binding="{Binding Vendor, Mode=OneWay}" Width="110" />
+                        <DataGridTextColumn Header="Vendor" Binding="{Binding Vendor, Mode=OneWay}" Width="140" />
                         <DataGridTextColumn Header="Channel" Binding="{Binding Channel, Mode=OneWay}" ElementStyle="{StaticResource NumberCell}" />
                         <DataGridTextColumn Header="Band" Binding="{Binding Band, Mode=OneWay}" />
                         <DataGridTextColumn Header="Centre freq (MHz)" Binding="{Binding CenterText, Mode=OneWay}" SortMemberPath="CenterFrequencyMhz" ElementStyle="{StaticResource NumberCell}" />

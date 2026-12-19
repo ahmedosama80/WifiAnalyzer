@@ -292,7 +292,6 @@ namespace WifiAnalyzer.Desktop.Controls
                 lastRight = x + 11;
             }
 
-            DrawRight(dc, "MHz", plot.Left - 6, plot.Bottom + 3, 10);
             DrawRight(dc, "Channel", plot.Left - 6, plot.Bottom + 22, 10);
             DrawCentered(dc, "Frequency (MHz) and channel number", plot.Left + (plot.Width / 2), plot.Bottom + 51, 12);
 
