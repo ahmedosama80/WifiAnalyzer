@@ -1,3 +1,5 @@
+<p align="center"><img src="src/WifiAnalyzer.Desktop/Assets/logo.png" width="96" alt="Wi-Fi Analyzer logo"></p>
+
 # Wi-Fi Analyzer
 
 A small Wi-Fi channel analyzer for Windows 10 and 11, written in C# / WPF on .NET 7 using MVVM.
