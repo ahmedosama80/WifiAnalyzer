@@ -222,6 +222,8 @@ namespace WifiAnalyzer.Desktop.ViewModels
                     return;
                 }
 
+                await LoadDetailsAsync(adapter, token);
+
                 if (_firstRead)
                 {
                     // Show what Windows already knows while the first scan is running.

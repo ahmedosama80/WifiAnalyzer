@@ -20,6 +20,14 @@ namespace WifiAnalyzer.Desktop.Native
         // state (4) + mode (4) + profile name (512) + SSID (36) + BSS type (4) = 560
         public const int ConnectionBssidOffset = 560;
 
+        // WLAN_CONNECTION_ATTRIBUTES: state (4) + mode (4), then the profile name (256 wide characters).
+        public const int ConnectionProfileOffset = 8;
+        public const int ConnectionProfileChars = 256;
+
+        // PHY types (DOT11_PHY_TYPE): 4 = 802.11a (5 GHz), 8 = 802.11ac (5 GHz only).
+        public const int PhyOfdm = 4;
+        public const int PhyVht = 8;
+
         public const int ErrorSuccess = 0;
         public const int ErrorAccessDenied = 5;
         public const int ErrorInvalidHandle = 6;
@@ -96,6 +104,10 @@ namespace WifiAnalyzer.Desktop.Native
 
         [DllImport("wlanapi.dll")]
         public static extern int WlanEnumInterfaces(WlanClientHandle handle, IntPtr reserved, out IntPtr interfaceList);
+
+        [DllImport("wlanapi.dll")]
+        public static extern int WlanGetInterfaceCapability(
+            WlanClientHandle handle, ref Guid interfaceGuid, IntPtr reserved, out IntPtr capability);
 
         [DllImport("wlanapi.dll")]
         public static extern int WlanScan(WlanClientHandle handle, ref Guid interfaceGuid, IntPtr ssid, IntPtr ieData, IntPtr reserved);

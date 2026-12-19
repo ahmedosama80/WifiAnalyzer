@@ -9,6 +9,45 @@
     </Window.Resources>
 
     <DockPanel>
+        <!-- Connection and adapter info -->
+        <Border DockPanel.Dock="Top" Margin="6,6,6,0" Padding="10,6" Background="#F7F9FC" BorderBrush="#C9D1DC" BorderThickness="1" CornerRadius="3">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition /><RowDefinition /><RowDefinition />
+                </Grid.RowDefinitions>
+                <Grid.Resources>
+                    <Style x:Key="InfoKey" TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="#555555" />
+                        <Setter Property="Margin" Value="0,2,8,2" />
+                    </Style>
+                    <Style x:Key="InfoValue" TargetType="TextBlock">
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                        <Setter Property="Margin" Value="0,2,24,2" />
+                        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                    </Style>
+                </Grid.Resources>
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Connected AP" Style="{StaticResource InfoKey}" />
+                <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding InfoAp}" ToolTip="{Binding InfoAp}" Style="{StaticResource InfoValue}" />
+                <TextBlock Grid.Row="0" Grid.Column="2" Text="Frequency" Style="{StaticResource InfoKey}" />
+                <TextBlock Grid.Row="0" Grid.Column="3" Text="{Binding InfoFrequency}" ToolTip="{Binding InfoFrequency}" Style="{StaticResource InfoValue}" />
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Wi-Fi card" Style="{StaticResource InfoKey}" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding InfoCard}" ToolTip="{Binding InfoCard}" Style="{StaticResource InfoValue}" />
+                <TextBlock Grid.Row="1" Grid.Column="2" Text="Driver" Style="{StaticResource InfoKey}" />
+                <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding InfoDriver}" ToolTip="{Binding InfoDriver}" Style="{StaticResource InfoValue}" />
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="Windows connection" Style="{StaticResource InfoKey}" />
+                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding InfoConnection}" ToolTip="{Binding InfoConnection}" Style="{StaticResource InfoValue}" />
+                <TextBlock Grid.Row="2" Grid.Column="2" Text="5 GHz" Style="{StaticResource InfoKey}" />
+                <TextBlock Grid.Row="2" Grid.Column="3" Text="{Binding Info5Ghz}" ToolTip="{Binding Info5Ghz}"
+                           Foreground="{Binding Info5GhzBrush}" Style="{StaticResource InfoValue}" />
+            </Grid>
+        </Border>
+
         <!-- Toolbar: scanning and filters -->
         <WrapPanel DockPanel.Dock="Top" Margin="6">
             <StackPanel Orientation="Horizontal" Margin="0,3">

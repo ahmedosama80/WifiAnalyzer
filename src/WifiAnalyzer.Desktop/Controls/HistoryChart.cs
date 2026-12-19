@@ -88,24 +88,63 @@ namespace WifiAnalyzer.Desktop.Controls
             {
                 bool dim = selected != null && row.Key != selected;
                 double thickness = row.Key == selected ? 3 : row.IsConnected ? 2.2 : 1.4;
-                var pen = new Pen(row.Brush, thickness) { LineJoin = PenLineJoin.Round };
+                var pen = new Pen(row.Brush, thickness)
+                {
+                    LineJoin = PenLineJoin.Round, StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round
+                };
                 pen.Freeze();
 
-                var geometry = new StreamGeometry();
-                using (StreamGeometryContext g = geometry.Open())
+                var screen = new Point[points.Count];
+                for (int i = 0; i < screen.Length; i++) screen[i] = new Point(XOf(points[i].Time), YOf(points[i].RssiDbm));
+
+                StreamGeometry geometry = Smooth(screen, closeTo: null);
+                dc.PushOpacity(dim ? 0.25 : 1);
+                if (row.Key == selected && screen.Length > 1)
                 {
-                    g.BeginFigure(new Point(XOf(points[0].Time), YOf(points[0].RssiDbm)), false, false);
-                    for (int i = 1; i < points.Count; i++)
-                        g.LineTo(new Point(XOf(points[i].Time), YOf(points[i].RssiDbm)), true, true);
+                    // Soft area under the highlighted curve.
+                    StreamGeometry area = Smooth(screen, closeTo: plot.Bottom);
+                    var fill = new SolidColorBrush(row.Color) { Opacity = 0.14 };
+                    fill.Freeze();
+                    dc.DrawGeometry(fill, null, area);
                 }
 
-                geometry.Freeze();
-                dc.PushOpacity(dim ? 0.25 : 1);
                 dc.DrawGeometry(null, pen, geometry);
                 dc.Pop();
             }
 
             dc.Pop();
+        }
+
+        /// <summary>
+        /// Smooth curve through the points: Catmull-Rom converted to cubic Béziers. Control points are
+        /// kept between neighbouring values so the curve never overshoots (no fake peaks below or above the data).
+        /// </summary>
+        private static StreamGeometry Smooth(Point[] p, double? closeTo)
+        {
+            var geometry = new StreamGeometry();
+            using (StreamGeometryContext g = geometry.Open())
+            {
+                g.BeginFigure(p[0], closeTo != null, closeTo != null);
+
+                for (int i = 0; i < p.Length - 1; i++)
+                {
+                    Point p0 = p[Math.Max(i - 1, 0)], p1 = p[i], p2 = p[i + 1], p3 = p[Math.Min(i + 2, p.Length - 1)];
+                    double low = Math.Min(p1.Y, p2.Y), high = Math.Max(p1.Y, p2.Y);
+
+                    var c1 = new Point(p1.X + ((p2.X - p0.X) / 6), Math.Clamp(p1.Y + ((p2.Y - p0.Y) / 6), low, high));
+                    var c2 = new Point(p2.X - ((p3.X - p1.X) / 6), Math.Clamp(p2.Y - ((p3.Y - p1.Y) / 6), low, high));
+                    g.BezierTo(c1, c2, p2, true, true);
+                }
+
+                if (closeTo is double bottom)
+                {
+                    g.LineTo(new Point(p[^1].X, bottom), false, false);
+                    g.LineTo(new Point(p[0].X, bottom), false, false);
+                }
+            }
+
+            geometry.Freeze();
+            return geometry;
         }
 
         private void DrawText(DrawingContext dc, string text, Point at, bool right, bool middle)

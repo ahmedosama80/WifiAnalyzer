@@ -27,6 +27,9 @@ namespace WifiAnalyzer.Core
             Make("Demo-Guest", 9, 149, 5745, 5775, 80, -66, "OWE (Enhanced Open)")
         };
 
+        public Task<AdapterDetails> GetDetailsAsync(WifiAdapter adapter, CancellationToken cancellationToken) =>
+            Task.FromResult(new AdapterDetails("Wi-Fi", "Demo Corp", "1.0.0.0", "2026-01-01", true, "Demo-Home"));
+
         public Task<IReadOnlyList<WifiAdapter>> GetAdaptersAsync(CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<WifiAdapter>>(new[] { Adapter });
 

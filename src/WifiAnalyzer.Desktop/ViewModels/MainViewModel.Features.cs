@@ -40,7 +40,20 @@ namespace WifiAnalyzer.Desktop.ViewModels
         private IReadOnlyList<HeatPoint> _heatPoints = Array.Empty<HeatPoint>();
         private bool _heatBusy;
 
+        private AdapterDetails? _details;
+        private string _infoAp = "-", _infoFrequency = "-", _infoCard = "-", _infoDriver = "-", _infoConnection = "-";
+        private string _info5Ghz = "-";
+        private Brush _info5GhzBrush = NoneBrush;
+
         public event Action? MiniMeterRequested;
+
+        public string InfoAp { get => _infoAp; private set => Set(ref _infoAp, value); }
+        public string InfoFrequency { get => _infoFrequency; private set => Set(ref _infoFrequency, value); }
+        public string InfoCard { get => _infoCard; private set => Set(ref _infoCard, value); }
+        public string InfoDriver { get => _infoDriver; private set => Set(ref _infoDriver, value); }
+        public string InfoConnection { get => _infoConnection; private set => Set(ref _infoConnection, value); }
+        public string Info5Ghz { get => _info5Ghz; private set => Set(ref _info5Ghz, value); }
+        public Brush Info5GhzBrush { get => _info5GhzBrush; private set => Set(ref _info5GhzBrush, value); }
 
         public SignalHistory History { get; } = new();
         public int HistoryVersion { get; private set; }
@@ -110,6 +123,7 @@ namespace WifiAnalyzer.Desktop.ViewModels
         private void OnScanApplied(IReadOnlyList<WifiNetwork> networks)
         {
             UpdateMeter(networks.FirstOrDefault(n => n.IsConnected));
+            UpdateInfo(networks);
 
             var findings = SecurityAuditor.Audit(networks);
             Findings.Clear();
@@ -130,6 +144,64 @@ namespace WifiAnalyzer.Desktop.ViewModels
             }
 
             while (ConnectionLog.Count > MaxLogEntries) ConnectionLog.RemoveAt(ConnectionLog.Count - 1);
+        }
+
+        private async Task LoadDetailsAsync(WifiAdapter adapter, System.Threading.CancellationToken token)
+        {
+            try
+            {
+                _details = await _scanner.GetDetailsAsync(adapter, token);
+            }
+            catch (WifiException ex)
+            {
+                ErrorLog.Write(ex); // the info box is optional; scanning continues
+                _details = null;
+            }
+        }
+
+        private void UpdateInfo(IReadOnlyList<WifiNetwork> networks)
+        {
+            WifiNetwork? ap = networks.FirstOrDefault(n => n.IsConnected);
+            AdapterDetails? d = _details;
+
+            InfoAp = ap == null ? "Not connected" : $"{ap.DisplayName}  ({ap.Bssid})";
+            InfoFrequency = ap == null
+                ? "-"
+                : $"{ap.PrimaryFrequencyMhz} MHz, channel {ap.Channel}, {ap.ChannelWidthMhz} MHz wide, {CsvExporter.BandName(ap.Band)}";
+            InfoCard = SelectedAdapter?.Description ?? "No adapter";
+
+            string driver = d == null ? string.Empty : string.Join("  ",
+                new[] { d.DriverProvider, d.DriverVersion.Length > 0 ? "v" + d.DriverVersion : string.Empty, d.DriverDate }
+                    .Where(t => t.Length > 0));
+            InfoDriver = driver.Length > 0 ? driver : "unknown";
+
+            string name = d?.ConnectionName ?? string.Empty;
+            string profile = d?.ProfileName ?? string.Empty;
+            InfoConnection = name.Length == 0 && profile.Length == 0
+                ? "unknown"
+                : profile.Length == 0 ? name : $"{name}  (profile: {profile})";
+
+            bool seen5 = networks.Any(n => n.Band == WifiBand.Band5GHz);
+            if (d?.Supports5GHz == true)
+            {
+                Info5Ghz = seen5 ? "Supported" : "Supported (no 5 GHz networks in range right now)";
+                Info5GhzBrush = GoodBrush;
+            }
+            else if (d?.Supports5GHz == false && !seen5)
+            {
+                Info5Ghz = "5 GHz disabled: this adapter is 2.4 GHz only";
+                Info5GhzBrush = WeakBrush;
+            }
+            else if (d?.Supports5GHz == false)
+            {
+                Info5Ghz = "Reported as not supported, but 5 GHz networks are visible";
+                Info5GhzBrush = FairBrush;
+            }
+            else
+            {
+                Info5Ghz = seen5 ? "Supported (5 GHz networks seen)" : "unknown";
+                Info5GhzBrush = seen5 ? GoodBrush : NoneBrush;
+            }
         }
 
         private void UpdateMeter(WifiNetwork? connected)

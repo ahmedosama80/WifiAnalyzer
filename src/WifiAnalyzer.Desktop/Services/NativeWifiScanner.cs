@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.IO;
 using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Win32;
 using WifiAnalyzer.Core;
 using WifiAnalyzer.Desktop.Native;
 
@@ -18,6 +20,7 @@ namespace WifiAnalyzer.Desktop.Services
         private static readonly TimeSpan ScanTimeout = TimeSpan.FromSeconds(4.5);
 
         private readonly SemaphoreSlim _gate = new(1, 1);
+        private readonly Dictionary<Guid, AdapterDetails> _staticDetails = new();
 
         // Held in a field so the garbage collector cannot free it while Windows may call it.
         private readonly WlanNative.NotificationCallback _callback;
@@ -33,6 +36,9 @@ namespace WifiAnalyzer.Desktop.Services
 
         public Task<IReadOnlyList<WifiAdapter>> GetAdaptersAsync(CancellationToken cancellationToken) =>
             RunExclusiveAsync(() => Task.FromResult(EnumerateAdapters()), cancellationToken);
+
+        public Task<AdapterDetails> GetDetailsAsync(WifiAdapter adapter, CancellationToken cancellationToken) =>
+            RunExclusiveAsync(() => Task.FromResult(ReadDetails(adapter)), cancellationToken);
 
         public Task<IReadOnlyList<WifiNetwork>> ReadCachedAsync(WifiAdapter adapter, CancellationToken cancellationToken) =>
             RunExclusiveAsync(() => Task.FromResult(ReadNetworks(adapter)), cancellationToken);
@@ -222,6 +228,114 @@ namespace WifiAnalyzer.Desktop.Services
                 StationCount = details.StationCount,
                 ChannelUtilizationPercent = details.ChannelUtilizationPercent
             };
+        }
+
+        /// <summary>Driver and band support are cached per adapter; the profile name is read every time.</summary>
+        private AdapterDetails ReadDetails(WifiAdapter adapter)
+        {
+            if (!_staticDetails.TryGetValue(adapter.Id, out AdapterDetails? fixedPart))
+            {
+                (string provider, string version, string date) = ReadDriver(adapter.Id);
+                fixedPart = new AdapterDetails(FindConnectionName(adapter.Id), provider, version, date,
+                    ReadSupports5GHz(adapter.Id), string.Empty);
+                _staticDetails[adapter.Id] = fixedPart;
+            }
+
+            return fixedPart with { ProfileName = ReadProfileName(adapter.Id) };
+        }
+
+        private bool? ReadSupports5GHz(Guid adapterId)
+        {
+            Guid id = adapterId;
+            if (WlanNative.WlanGetInterfaceCapability(EnsureHandle(), ref id, IntPtr.Zero, out IntPtr capability) != WlanNative.ErrorSuccess)
+                return null;
+
+            try
+            {
+                // WLAN_INTERFACE_CAPABILITY: five 32 bit fields, then the list of supported PHY types.
+                int count = Math.Min(Marshal.ReadInt32(capability, 16), 64);
+                for (int i = 0; i < count; i++)
+                {
+                    int phy = Marshal.ReadInt32(capability, 20 + (i * 4));
+                    if (phy == WlanNative.PhyOfdm || phy == WlanNative.PhyVht) return true;
+                }
+
+                return false;
+            }
+            finally
+            {
+                WlanNative.WlanFreeMemory(capability);
+            }
+        }
+
+        private string ReadProfileName(Guid adapterId)
+        {
+            Guid id = adapterId;
+            int result = WlanNative.WlanQueryInterface(
+                EnsureHandle(), ref id, WlanNative.OpcodeCurrentConnection, IntPtr.Zero,
+                out uint size, out IntPtr data, IntPtr.Zero);
+            if (result != WlanNative.ErrorSuccess) return string.Empty; // typically: not connected
+
+            try
+            {
+                if (size < WlanNative.ConnectionBssidOffset || Marshal.ReadInt32(data) != WlanNative.InterfaceStateConnected)
+                    return string.Empty;
+                return Marshal.PtrToStringUni(IntPtr.Add(data, WlanNative.ConnectionProfileOffset), WlanNative.ConnectionProfileChars)
+                    ?.Split('\0')[0] ?? string.Empty;
+            }
+            finally
+            {
+                WlanNative.WlanFreeMemory(data);
+            }
+        }
+
+        /// <summary>Reads the driver from the network adapter class in the registry (readable without admin rights).</summary>
+        private static (string Provider, string Version, string Date) ReadDriver(Guid adapterId)
+        {
+            const string classKey = @"SYSTEM\CurrentControlSet\Control\Class\{4d36e972-e325-11ce-bfc1-08002be10318}";
+            try
+            {
+                using RegistryKey? root = Registry.LocalMachine.OpenSubKey(classKey);
+                if (root == null) return (string.Empty, string.Empty, string.Empty);
+
+                string wanted = "{" + adapterId.ToString().ToUpperInvariant() + "}";
+                foreach (string name in root.GetSubKeyNames())
+                {
+                    try
+                    {
+                        using RegistryKey? key = root.OpenSubKey(name);
+                        if (!string.Equals(key?.GetValue("NetCfgInstanceId") as string, wanted, StringComparison.OrdinalIgnoreCase))
+                            continue;
+                        return (key!.GetValue("ProviderName") as string ?? string.Empty,
+                                key.GetValue("DriverVersion") as string ?? string.Empty,
+                                key.GetValue("DriverDate") as string ?? string.Empty);
+                    }
+                    catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException)
+                    {
+                        // Some entries are protected; skip them.
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException)
+            {
+                ErrorLog.Write(ex);
+            }
+
+            return (string.Empty, string.Empty, string.Empty);
+        }
+
+        private static string FindConnectionName(Guid adapterId)
+        {
+            try
+            {
+                return NetworkInterface.GetAllNetworkInterfaces()
+                    .FirstOrDefault(n => Guid.TryParse(n.Id, out Guid id) && id == adapterId)?.Name ?? string.Empty;
+            }
+            catch (NetworkInformationException ex)
+            {
+                ErrorLog.Write(ex);
+                return string.Empty;
+            }
         }
 
         private string? ReadConnectedBssid(Guid adapterId)
