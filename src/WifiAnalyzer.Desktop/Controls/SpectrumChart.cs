@@ -19,8 +19,8 @@ namespace WifiAnalyzer.Desktop.Controls
     {
         private const double LeftMargin = 62;
         private const double RightMargin = 14;
-        private const double TopMargin = 44;
-        private const double BottomMargin = 42;
+        private const double TopMargin = 30;
+        private const double BottomMargin = 64;
         private const double DefaultMinDbm = -100;
         private const double DefaultMaxDbm = -20;
 
@@ -281,19 +281,20 @@ namespace WifiAnalyzer.Desktop.Controls
                 DrawCentered(dc, mhz.ToString("0", CultureInfo.InvariantCulture), x, plot.Bottom + 10, 11);
             }
 
-            // Channel numbers along the top.
+            // Channel numbers on the X axis, on a second row under the frequencies.
             double lastRight = double.MinValue;
             foreach (int channel in Channels())
             {
                 double x = X(plot, ChannelMath.ChannelToFrequency(channel, Band));
                 if (x < plot.Left || x > plot.Right || x - 9 < lastRight) continue;
-                dc.DrawLine(AxisPen, new Point(x, plot.Top - 4), new Point(x, plot.Top));
-                DrawCentered(dc, channel.ToString(CultureInfo.InvariantCulture), x, plot.Top - 13, 10);
+                dc.DrawLine(AxisPen, new Point(x, plot.Bottom), new Point(x, plot.Bottom + 4));
+                DrawCentered(dc, channel.ToString(CultureInfo.InvariantCulture), x, plot.Bottom + 29, 10);
                 lastRight = x + 11;
             }
 
-            DrawRight(dc, "Channel", plot.Left - 6, plot.Top - 21, 10);
-            DrawCentered(dc, "Frequency (MHz)", plot.Left + (plot.Width / 2), plot.Bottom + 29, 12);
+            DrawRight(dc, "MHz", plot.Left - 6, plot.Bottom + 3, 10);
+            DrawRight(dc, "Channel", plot.Left - 6, plot.Bottom + 22, 10);
+            DrawCentered(dc, "Frequency (MHz) and channel number", plot.Left + (plot.Width / 2), plot.Bottom + 51, 12);
 
             var origin = new Point(14, plot.Top + (plot.Height / 2));
             dc.PushTransform(new RotateTransform(-90, origin.X, origin.Y));
